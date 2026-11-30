@@ -174,6 +174,18 @@ def main(args):
                     tree.pop("OptimizeChangeBancUnits", None)   # no neighbour preloading from the test scene
                     if whitebox:
                         tree.pop("FoliageScene", None)
+                        # LostWood's world box is only +-125 m; actors and physics bodies outside it are dropped
+                        # silently (gallery test, 2026-11-30). Kokiri uses +-500.
+                        tree["WorldAabbMin"] = {"X": -500, "Y": -500, "Z": -500}
+                        tree["WorldAabbMax"] = {"X": 500, "Y": 500, "Z": 500}
+                        hm = copy.deepcopy(tree.get("HeightMapParam") or {})
+                        hm["BoundingBoxMin"] = {"X": -480.0, "Y": 80.0, "Z": -480.0}
+                        hm["BoundingBoxMax"] = {"X": 480.0, "Y": 140.0, "Z": 480.0}
+                        hm.setdefault("FtxbName", "LostWood_Child"); hm.setdefault("SizePerTexel", 0.25)
+                        tree["HeightMapParam"] = hm
+                if whitebox and "VolumeStatsAABB" in rel:
+                    tree["Min"] = {"X": -480.0, "Y": 60.0, "Z": -480.0}
+                    tree["Max"] = {"X": 480.0, "Y": 200.0, "Z": 480.0}
                 plain2 = byml.dumps(tree, ver)
                 data = zs_compress(plain2, raw_file) if rel.endswith(".zs") else plain2
             if whitebox and rel.startswith("Foliage/"):

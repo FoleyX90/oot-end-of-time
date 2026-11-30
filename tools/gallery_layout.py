@@ -9,12 +9,14 @@ import json, os
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FLOOR_Y = 100.0
 DEFAULT = 8.0      # footprint for models without collision bounds
-GAP_X, GAP_Z = 5.0, 12.0
+GAP_X, GAP_Z = 3.0, 8.0
 
 rows = json.load(open(os.path.join(ROOT, "catalog", "models.json")))
 
 def box(label, x0, y0, z0, x1, y1, z1):
     return (label, (min(x0, x1), min(y0, y1), min(z0, z1)), (max(x0, x1), max(y0, y1), max(z0, z1)))
+
+MAX_LINE_W = 260.0  # long rows wrap onto several lines; keeps the gallery inside the +-500 m world box
 
 BOXES, MODELS = [], []      # MODELS: (gyaml, (x, y, z)) placed with their origin on the floor
 z_front = -8.0
@@ -29,18 +31,28 @@ for r, row in enumerate(rows):
             w, d = it["max"][0] - it["min"][0], it["max"][2] - it["min"][2]
             cx, cz = (it["max"][0] + it["min"][0]) / 2, (it["max"][2] + it["min"][2]) / 2
             dims.append((max(w, 2.0), max(d, 2.0), cx, cz))
-    row_w = sum(w for w, _, _, _ in dims) + GAP_X * (len(dims) - 1)
-    depth = max(d for _, d, _, _ in dims)
-    x = -row_w / 2                       # facing -Z, -X is on the left
-    zc = z_front - depth / 2
-    for i, ((w, d, cx, cz), it) in enumerate(zip(dims, items), 1):
-        xc = x + w / 2
-        MODELS.append((it["name"], (xc - cx, FLOOR_Y, zc - cz)))
-        post_h = 1.5 if i % 5 == 0 else 0.4
-        BOXES.append(box(f"post_r{r+1}_{i}", xc - 0.2, FLOOR_Y, z_front + 1.0, xc + 0.2, FLOOR_Y + post_h, z_front + 1.4))
-        x += w + GAP_X
-    min_x, max_x = min(min_x, -row_w / 2), max(max_x, row_w / 2)
-    z_front -= depth + GAP_Z
+    # split into lines no wider than MAX_LINE_W; numbering continues across lines (left to right, near line first)
+    lines, cur, cur_w = [], [], 0.0
+    for i, (dm, it) in enumerate(zip(dims, items), 1):
+        if cur and cur_w + GAP_X + dm[0] > MAX_LINE_W:
+            lines.append(cur); cur, cur_w = [], 0.0
+        cur_w += (GAP_X if cur else 0.0) + dm[0]
+        cur.append((i, dm, it))
+    if cur: lines.append(cur)
+    for line in lines:
+        line_w = sum(dm[0] for _, dm, _ in line) + GAP_X * (len(line) - 1)
+        depth = max(dm[1] for _, dm, _ in line)
+        x = -line_w / 2                      # facing -Z, -X is on the left
+        zc = z_front - depth / 2
+        for i, (w, d, cx, cz), it in line:
+            xc = x + w / 2
+            MODELS.append((it["name"], (xc - cx, FLOOR_Y, zc - cz)))
+            post_h = 1.5 if i % 5 == 0 else 0.4
+            BOXES.append(box(f"post_r{r+1}_{i}", xc - 0.2, FLOOR_Y, z_front + 1.0, xc + 0.2, FLOOR_Y + post_h, z_front + 1.4))
+            x += w + GAP_X
+        min_x, max_x = min(min_x, -line_w / 2), max(max_x, line_w / 2)
+        z_front -= depth + GAP_Z / 2
+    z_front -= GAP_Z                          # extra gap between rows (categories)
 
 BOXES.insert(0, box("floor", min_x - 10, FLOOR_Y - 1, z_front - 10, max_x + 10, FLOOR_Y, 15))
 HOST_POS = (0.0, FLOOR_Y, 12.0)

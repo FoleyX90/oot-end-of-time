@@ -1,6 +1,6 @@
 # Model catalogue (gallery legend)
 
-Rows go away from the spawn (row 1 is nearest). Inside a row, #1 is on the **left** and numbers increase to the right.
+Rows go away from the spawn (row 1 is nearest), with a wider gap between rows. Inside a row, #1 is on the **left** and numbers increase to the right; a long row wraps onto a second line just behind it, where numbering continues from the left. Short posts stand in front of every model and a **tall post in front of every 5th** (#5, #10, ...).
 Size = collision bounds W x H x D in metres (`-` = no collision shape, so the size is unknown).
 
 ## Row 1: Forest trees
