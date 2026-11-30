@@ -59,9 +59,12 @@ BOX_MATERIALS = ["Material_Stone", "Filter_CameraSight"]
 def vec(x, y, z):
     return {"X": float(x), "Y": float(y), "Z": float(z)}
 
-def build_whitebox(rng):
-    """Return (host shape tree, placement actors) from tools/whitebox_layout.py."""
-    import whitebox_layout as L
+def build_whitebox(rng, gallery=False):
+    """Return (host shape tree, placement actors) from tools/whitebox_layout.py (or gallery_layout.py)."""
+    if gallery:
+        import gallery_layout as L
+    else:
+        import whitebox_layout as L
     hx, hy, hz = L.HOST_POS
     boxes, actors, vol = [], [], 0.0
     lo = [1e9] * 3; hi = [-1e9] * 3
@@ -85,6 +88,10 @@ def build_whitebox(rng):
                           "Tensor": vec((ext[1]**2 + ext[2]**2) / 12, (ext[0]**2 + ext[2]**2) / 12, (ext[0]**2 + ext[1]**2) / 12),
                           "Volume": vol},
              "Box": boxes}
+    for gyaml, (x, y, z) in getattr(L, "MODELS", []):   # visual-only models (no collision)
+        h = byml.U64(rng.getrandbits(64) | 1 << 62)
+        actors.append({"Bakeable": True, "Gyaml": gyaml, "Hash": h, "Phive": {"Placement": {"ID": h}},
+                       "SRTHash": byml.U32(rng.getrandbits(32)), "Translate": [float(x), float(y), float(z)]})
     h = byml.U64(rng.getrandbits(64) | 1 << 62)
     actors.append({"Gyaml": HOST, "Hash": h, "Phive": {"Placement": {"ID": h}},
                    "SRTHash": byml.U32(rng.getrandbits(32)), "Translate": [float(hx), float(hy), float(hz)]})
@@ -123,7 +130,7 @@ def main(args):
     wb_shape, wb_actors = (None, [])
     if whitebox:
         import random
-        wb_shape, wb_actors = build_whitebox(random.Random(0x434F4E54))
+        wb_shape, wb_actors = build_whitebox(random.Random(0x434F4E54), gallery="--gallery" in args)
         # host pack with the whitebox shape replacing the flagpole's
         raw = open(os.path.join(ROMFS, HOST_PACK), "rb").read(); plain = nxfmt.unzs(raw)
         members = nxfmt.sarc_files(plain)
