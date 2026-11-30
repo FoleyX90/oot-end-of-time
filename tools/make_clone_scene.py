@@ -196,6 +196,10 @@ def main(args):
                         tree["EnvEffectType"] = byml.U32(410781262) if isinstance(tree.get("EnvEffectType"), byml.U32) else 410781262
                         # LostWood's world box is only +-125 m; actors and physics bodies outside it are dropped
                         # silently (gallery test, 2026-11-30). Kokiri uses +-500.
+                        # Physics exists only inside the scene's compound cells; LostWood has one 250 m cell (X0_Z0,
+                        # +-125 m), and Link fell through ~120 m from the spawn (gallery v5). One 1000 m cell = +-500.
+                        tree["StaticCompoundUnitSize"] = {"X": 1000, "Y": 1000}
+                        tree["TeraRigidBodyUnitSize"] = {"X": 1000, "Y": 1000}
                         tree["WorldAabbMin"] = {"X": -500, "Y": -500, "Z": -500}
                         tree["WorldAabbMax"] = {"X": 500, "Y": 500, "Z": 500}
                         hm = copy.deepcopy(tree.get("HeightMapParam") or {})
