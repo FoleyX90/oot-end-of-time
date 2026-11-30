@@ -1,0 +1,16 @@
+# Never commit game data: decoded/extracted files, dumps and built mods come from the user's own copy.
+build/
+*.bfevfl
+*.zs
+*.ainb
+*.bgyml
+*.byml
+*.bntx
+*.webm
+
+# Personal save backups
+save-backups/
+
+# Python
+__pycache__/
+*.pyc
