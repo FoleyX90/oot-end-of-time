@@ -143,6 +143,17 @@ def main(args):
         # size formula from custom-maps.md (shape_entry): 5862 + file + 176/Box + 8/material name, +4096 headroom
         shape_entry = 5862 + len(shape_bytes) + 176 * n_box + 8 * n_box * len(BOX_MATERIALS) + 4096
         print(f"  whitebox host {HOST}: {n_box} boxes, shape {len(shape_bytes)} B, size entry {shape_entry}")
+        # Actor ranges (RSDB ActorInfo): the flag stops updating, physics included, past CalcRadius 100 m, so all
+        # collision vanished ~100-125 m from it (gallery v5/v6). Give the host and the block far-actor ranges.
+        rel = "RSDB/ActorInfo.Product.111.rstbl.byml.zs"
+        raw = open(os.path.join(ROMFS, rel), "rb").read(); plain = nxfmt.unzs(raw)
+        rows, ver = byml.loads(plain)
+        for r in rows:
+            if r.get("__RowId") in (HOST, BLOCK):
+                r["CalcRadius"] = 1000.0; r["DisplayRadius"] = 1000.0; r["LoadRadius"] = 1100.0
+                r["IsFarActor"] = True
+        p2 = byml.dumps(rows, ver)
+        files[rel] = zs_compress(p2, raw); grown[rel] = (len(plain), len(p2))
 
     # 1. every file named after the source scene
     for root, _, names in os.walk(ROMFS):
