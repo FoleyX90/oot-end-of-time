@@ -61,5 +61,17 @@ for r, row in enumerate(rows):
         z_front -= depth + GAP_Z / 2
     z_front -= GAP_Z                          # extra gap between rows (categories)
 
-BOXES.insert(0, box("floor", min_x - 10, FLOOR_Y - 1, z_front - 10, max_x + 10, FLOOR_Y, 15))
+# Floor as 40 m tiles: one 280 x 424 m box let Link fall through far from the host (2026-11-30),
+# probably because the physics world is split into 250 m cells (TeraRigidBodyUnitSize).
+TILE = 40.0
+fx0, fx1, fz0, fz1 = min_x - 10, max_x + 10, z_front - 10, 15.0
+tiles = []
+zt = fz1
+while zt > fz0:
+    xt = fx0
+    while xt < fx1:
+        tiles.append(box(f"floor_{len(tiles)}", xt, FLOOR_Y - 1, max(zt - TILE, fz0), min(xt + TILE, fx1), FLOOR_Y, zt))
+        xt += TILE
+    zt -= TILE
+BOXES[:0] = tiles
 HOST_POS = (0.0, FLOOR_Y, 12.0)
