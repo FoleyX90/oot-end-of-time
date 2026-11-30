@@ -124,6 +124,7 @@ def main(args):
         import shutil; shutil.rmtree(os.path.join(GAME, "mods", MOD))
     files = {}          # rel -> bytes (final, compressed if .zs)
     like = {}           # new rel -> original rel (size-table sizing)
+    like_growth = {}    # new rel -> (original raw size, new raw size) when a cloned BYML grew
     grown = {}          # existing rel -> (old raw size, new raw size)
 
     banc_main = f"Work/Banc/Scene/{NEW_DIR}/{NEW}.bcett.json"
@@ -173,7 +174,26 @@ def main(args):
                     tree["Banc"]["Main"] = banc_main
                     tree.pop("OptimizeChangeBancUnits", None)   # no neighbour preloading from the test scene
                     if whitebox:
-                        tree.pop("FoliageScene", None)
+                        # Flatten the $parent chain so inherited fields (terrain!) can be removed, not just overridden.
+                        parent_path = tree.pop("$parent", None)
+                        while parent_path:
+                            prel = parent_path.replace("Work/", "", 1).replace(".gyml", ".bgyml")
+                            ptree, _ = byml.loads(nxfmt.read(os.path.join(ROMFS, prel)))
+                            parent_path = ptree.pop("$parent", None)
+                            ptree.update(tree); tree = ptree
+                        tree["Banc"] = {"Main": banc_main}
+                        tree.pop("OptimizeChangeBancUnits", None)
+                        # no leftover Lost Woods terrain (cliffs/ground mesh), foliage or baked lighting
+                        for k in ("FoliageScene", "TerrainSceneName", "TerrainSceneCategoryForBake", "BakeUSD"):
+                            tree.pop(k, None)
+                        tree["IsEnableBakeLight"] = False
+                        tree["IsEnableBakeAO"] = False
+                        tree["IsEnableBakeLightResource"] = False
+                        # bright daytime environment and sky (as in the community's tests)
+                        tree["WorldMgrName"] = "Work/WorldMgr/WorldParam/HyruleField_Child.game__wm__WorldParam.gyml"
+                        tree["EnvSetName"] = "HyruleField_Child"
+                        tree["CloudEnvType"] = byml.U32(410781262) if isinstance(tree.get("CloudEnvType"), byml.U32) else 410781262
+                        tree["EnvEffectType"] = byml.U32(410781262) if isinstance(tree.get("EnvEffectType"), byml.U32) else 410781262
                         # LostWood's world box is only +-125 m; actors and physics bodies outside it are dropped
                         # silently (gallery test, 2026-11-30). Kokiri uses +-500.
                         tree["WorldAabbMin"] = {"X": -500, "Y": -500, "Z": -500}
@@ -187,6 +207,7 @@ def main(args):
                     tree["Min"] = {"X": -480.0, "Y": 60.0, "Z": -480.0}
                     tree["Max"] = {"X": 480.0, "Y": 200.0, "Z": 480.0}
                 plain2 = byml.dumps(tree, ver)
+                if len(plain2) > len(plain): like_growth[dst] = (len(plain), len(plain2))
                 data = zs_compress(plain2, raw_file) if rel.endswith(".zs") else plain2
             if whitebox and rel.startswith("Foliage/"):
                 continue
@@ -239,6 +260,8 @@ def main(args):
     for dst, src in like.items():
         s = tbl.get(src)
         if s is None: missing += 1; continue
+        if dst in like_growth:
+            a, b = like_growth[dst]; s = int(s * b / a) + 4096
         tbl.set(dst, s)
     for rel, (a, b) in grown.items():
         s = tbl.get(rel)
