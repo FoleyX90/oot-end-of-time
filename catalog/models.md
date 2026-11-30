@@ -3,7 +3,22 @@
 Rows go away from the spawn (row 1 is nearest), with a wider gap between rows. Inside a row, #1 is on the **left** and numbers increase to the right; a long row wraps onto a second line just behind it, where numbering continues from the left. Short posts stand in front of every model and a **tall post in front of every 5th** (#5, #10, ...).
 Size = collision bounds W x H x D in metres (`-` = no collision shape, so the size is unknown).
 
-## Row 1: Forest trees
+**Finding a row:** walk straight ahead from the spawn. Each row starts with a cluster of **tall (4 m) posts at its left end; the number of posts is the row number.**
+
+| Row | What | Starts about |
+| --- | --- | --- |
+| 1 | Forest trees | 8 m ahead |
+| 2 | Broadleaf & field trees | 49 m ahead |
+| 3 | Dead & spooky trees | 78 m ahead |
+| 4 | Stumps & fallen trees | 102 m ahead |
+| 5 | Rocks | 120 m ahead |
+| 6 | Houses | 140 m ahead |
+| 7 | Burned & ruined buildings | 188 m ahead |
+| 8 | Ruin stonework | 311 m ahead |
+
+Most trees here are **trunk + branches only**: in this engine, many canopies come from the foliage system or from separate leaf models, which the gallery doesn't place. Judge trunks and shapes; leaves are a separate choice.
+
+## Row 1: Forest trees (starts ~8 m ahead)
 
 | # | Model | Size (m) |
 | --- | --- | --- |
@@ -20,7 +35,7 @@ Size = collision bounds W x H x D in metres (`-` = no collision shape, so the si
 | 11 | `Land_ForestTemple_EntranceTree_A_01` | 26.3 x 39.0 x 28.8 |
 | 12 | `Land_ForestTemple_EntranceTree_B_01` | 21.8 x 35.3 x 25.5 |
 
-## Row 2: Broadleaf & field trees
+## Row 2: Broadleaf & field trees (starts ~49 m ahead)
 
 | # | Model | Size (m) |
 | --- | --- | --- |
@@ -39,7 +54,7 @@ Size = collision bounds W x H x D in metres (`-` = no collision shape, so the si
 | 13 | `Land_HrlField_KaeporaTree_A_01` | 5.7 x 7.9 x 6.9 |
 | 14 | `Land_HrlField_KaeporaTree_B_01` | 4.9 x 10.6 x 6.4 |
 
-## Row 3: Dead & spooky trees
+## Row 3: Dead & spooky trees (starts ~78 m ahead)
 
 | # | Model | Size (m) |
 | --- | --- | --- |
@@ -55,7 +70,7 @@ Size = collision bounds W x H x D in metres (`-` = no collision shape, so the si
 | 10 | `Land_ZoraFountain_deadTree_A_01` | 8.4 x 3.7 x 2.4 |
 | 11 | `Land_Graveyard_Tree_A_02` | 4.3 x 8.7 x 5.9 |
 
-## Row 4: Stumps & fallen trees
+## Row 4: Stumps & fallen trees (starts ~102 m ahead)
 
 | # | Model | Size (m) |
 | --- | --- | --- |
@@ -78,7 +93,7 @@ Size = collision bounds W x H x D in metres (`-` = no collision shape, so the si
 | 17 | `Land_ZoraRiver_FallenTree_A_03` | 2.6 x 4.9 x 2.4 |
 | 18 | `Land_ZoraRiver_FallenTree_A_04` | 11.9 x 2.6 x 2.5 |
 
-## Row 5: Rocks
+## Row 5: Rocks (starts ~120 m ahead)
 
 | # | Model | Size (m) |
 | --- | --- | --- |
@@ -100,7 +115,7 @@ Size = collision bounds W x H x D in metres (`-` = no collision shape, so the si
 | 16 | `Land_Kokiri_Rock_D_04` | 7.1 x 1.2 x 3.8 |
 | 17 | `Land_Kokiri_RockMossy_A_01` | 10.3 x 1.3 x 8.3 |
 
-## Row 6: Houses
+## Row 6: Houses (starts ~140 m ahead)
 
 | # | Model | Size (m) |
 | --- | --- | --- |
@@ -129,7 +144,7 @@ Size = collision bounds W x H x D in metres (`-` = no collision shape, so the si
 | 23 | `Land_Graveyard_House_A_01` | 14.1 x 8.1 x 9.0 |
 | 24 | `Land_Graveyard_House_A_02` | 11.0 x 3.5 x 6.4 |
 
-## Row 7: Burned & ruined buildings
+## Row 7: Burned & ruined buildings (starts ~188 m ahead)
 
 | # | Model | Size (m) |
 | --- | --- | --- |
@@ -158,7 +173,7 @@ Size = collision bounds W x H x D in metres (`-` = no collision shape, so the si
 | 23 | `Land_LonLon_Ruins_A_02_Adult` | 4.7 x 3.2 x 0.1 |
 | 24 | `Land_LonLon_Ruins_A_03` | 6.2 x 4.7 x 5.4 |
 
-## Row 8: Ruin stonework
+## Row 8: Ruin stonework (starts ~311 m ahead)
 
 | # | Model | Size (m) |
 | --- | --- | --- |

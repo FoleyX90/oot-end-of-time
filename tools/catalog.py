@@ -76,8 +76,20 @@ def main():
           "and numbers increase to the right; a long row wraps onto a second line just behind it, where numbering continues "
           "from the left. Short posts stand in front of every model and a **tall post in front of every 5th** (#5, #10, ...).",
           "Size = collision bounds W x H x D in metres (`-` = no collision shape, so the size is unknown).", ""]
+    # distances come from the gallery layout (which reads the JSON just written)
+    import importlib, gallery_layout
+    importlib.reload(gallery_layout)
+    ahead = {n: d for n, _, d in gallery_layout.ROW_INFO}
+    md += ["**Finding a row:** walk straight ahead from the spawn. Each row starts with a cluster of **tall (4 m) posts "
+           "at its left end; the number of posts is the row number.**", "",
+           "| Row | What | Starts about |", "| --- | --- | --- |"]
+    md += [f"| {r} | {row['title']} | {ahead.get(r, 0):.0f} m ahead |" for r, row in enumerate(rows, 1)]
+    md += ["", "Most trees here are **trunk + branches only**: in this engine, many canopies come from the foliage "
+           "system or from separate leaf models, which the gallery doesn't place. Judge trunks and shapes; leaves are a "
+           "separate choice.", ""]
     for r, row in enumerate(rows, 1):
-        md += [f"## Row {r}: {row['title']}", "", "| # | Model | Size (m) |", "| --- | --- | --- |"]
+        md += [f"## Row {r}: {row['title']} (starts ~{ahead.get(r, 0):.0f} m ahead)", "",
+               "| # | Model | Size (m) |", "| --- | --- | --- |"]
         for i, it in enumerate(row["items"], 1):
             size = "-" if it["min"] is None else " x ".join(f"{it['max'][k] - it['min'][k]:.1f}" for k in range(3))
             md.append(f"| {i} | `{it['name']}` | {size} |")

@@ -19,6 +19,7 @@ def box(label, x0, y0, z0, x1, y1, z1):
 MAX_LINE_W = 260.0  # long rows wrap onto several lines; keeps the gallery inside the +-500 m world box
 
 BOXES, MODELS = [], []      # MODELS: (gyaml, (x, y, z)) placed with their origin on the floor
+ROW_INFO = []               # (row number, title, metres ahead of the spawn)
 z_front = -8.0
 min_x = max_x = 0.0
 for r, row in enumerate(rows):
@@ -39,11 +40,17 @@ for r, row in enumerate(rows):
         cur_w += (GAP_X if cur else 0.0) + dm[0]
         cur.append((i, dm, it))
     if cur: lines.append(cur)
-    for line in lines:
+    ROW_INFO.append((r + 1, row["title"], -z_front))
+    for li, line in enumerate(lines):
         line_w = sum(dm[0] for _, dm, _ in line) + GAP_X * (len(line) - 1)
         depth = max(dm[1] for _, dm, _ in line)
         x = -line_w / 2                      # facing -Z, -X is on the left
         zc = z_front - depth / 2
+        if li == 0:   # row label: N tall (4 m) posts in a cluster just left of the row's first model
+            for k in range(r + 1):
+                px = x - 3.0 - 1.2 * k
+                BOXES.append(box(f"label_r{r+1}_{k}", px - 0.3, FLOOR_Y, z_front + 0.7, px + 0.3, FLOOR_Y + 4.0, z_front + 1.3))
+            min_x = min(min_x, x - 3.0 - 1.2 * r - 1)
         for i, (w, d, cx, cz), it in line:
             xc = x + w / 2
             MODELS.append((it["name"], (xc - cx, FLOOR_Y, zc - cz)))
