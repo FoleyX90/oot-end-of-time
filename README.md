@@ -22,8 +22,11 @@ The proof of concept works. New Game skips the intro and starts adult Link in a 
 | `tools/byml.py` | Typed BYML v7 reader/writer (round-trips the game's files) |
 | `tools/rstb.py` | Resource size table reader/writer |
 | `tools/make_skip_intro_mod.py` | `mods/05-skip-intro`: no intro video, no Deku Tree scene, camera starts behind Link |
-| `tools/make_clone_scene.py --start --whitebox` | `mods/20-contract-ruin`: the custom scene, New Game start, whitebox collision |
-| `tools/whitebox_layout.py` | The whitebox layout (a list of boxes) |
+| `tools/make_clone_scene.py --start --whitebox [--layout NAME]` | `mods/20-contract-ruin`: the custom scene, New Game start, whitebox collision |
+| `tools/whitebox_layout.py` | The whitebox layout (a list of boxes); default `--layout` |
+| `tools/village_layout.py` | `--layout village`: the abandoned burned village |
+| `tools/gallery_layout.py` | `--gallery`: every catalogued model in numbered rows |
+| `tools/catalog.py` | Builds `catalog/models.md` (gallery legend with sizes) |
 | `tools/make_start_scene_mod.py` | Early experiment: swap the New Game scene by byte patch |
 
 ## Credits

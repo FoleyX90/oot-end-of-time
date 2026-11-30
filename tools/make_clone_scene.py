@@ -1,6 +1,6 @@
 """Clone an existing scene under a new name, as a Longshot RomFS mod.
 
-  python tools/make_clone_scene.py [--whitebox] [--start]
+  python tools/make_clone_scene.py [--whitebox] [--start] [--layout whitebox|gallery|village]
 
 Follows the tested recipe from Kabosune/oot-remake-modding (custom-maps.md, build_tests.py new_scene):
  - copy every file named after the source scene, renamed
@@ -59,12 +59,14 @@ BOX_MATERIALS = ["Material_Stone", "Filter_CameraSight"]
 def vec(x, y, z):
     return {"X": float(x), "Y": float(y), "Z": float(z)}
 
-def build_whitebox(rng, gallery=False):
-    """Return (host shape tree, placement actors) from tools/whitebox_layout.py (or gallery_layout.py)."""
-    if gallery:
-        import gallery_layout as L
-    else:
-        import whitebox_layout as L
+def build_whitebox(rng, layout="whitebox"):
+    """Return (host shape tree, placement actors) from tools/<layout>_layout.py.
+
+    A layout module provides BOXES [(label, min, max)], HOST_POS, optionally MODELS [(gyaml, (x, y, z)[, yaw_deg])]
+    and INVISIBLE (labels of collision-only boxes: no stone block drawn over them)."""
+    import importlib
+    L = importlib.import_module(f"{layout}_layout")
+    invisible = getattr(L, "INVISIBLE", set())
     hx, hy, hz = L.HOST_POS
     boxes, actors, vol = [], [], 0.0
     lo = [1e9] * 3; hi = [-1e9] * 3
@@ -78,6 +80,8 @@ def build_whitebox(rng, gallery=False):
                       "MassDistributionFactor": 1.0, "MaterialPresets": list(BOX_MATERIALS), "NameHash": byml.U32(0),
                       "OffsetRotation": vec(0, 0, 0), "OffsetTranslation": vec(*local_c)})
         vol += size[0] * size[1] * size[2]
+        if label in invisible:
+            continue
         h = byml.U64(rng.getrandbits(64) | 1 << 62)
         actors.append({"Bakeable": True, "Gyaml": BLOCK, "Hash": h, "Phive": {"Placement": {"ID": h}},
                        "SRTHash": byml.U32(rng.getrandbits(32)), "Scale": [float(s) for s in size],
@@ -88,10 +92,16 @@ def build_whitebox(rng, gallery=False):
                           "Tensor": vec((ext[1]**2 + ext[2]**2) / 12, (ext[0]**2 + ext[2]**2) / 12, (ext[0]**2 + ext[1]**2) / 12),
                           "Volume": vol},
              "Box": boxes}
-    for gyaml, (x, y, z) in getattr(L, "MODELS", []):   # visual-only models (no collision)
+    import math
+    for m in getattr(L, "MODELS", []):   # scenery models (their collision, if any, is in BOXES)
+        gyaml, (x, y, z) = m[0], m[1]
+        yaw = m[2] if len(m) > 2 else 0.0
         h = byml.U64(rng.getrandbits(64) | 1 << 62)
-        actors.append({"Bakeable": True, "Gyaml": gyaml, "Hash": h, "Phive": {"Placement": {"ID": h}},
-                       "SRTHash": byml.U32(rng.getrandbits(32)), "Translate": [float(x), float(y), float(z)]})
+        a = {"Bakeable": True, "Gyaml": gyaml, "Hash": h, "Phive": {"Placement": {"ID": h}},
+             "SRTHash": byml.U32(rng.getrandbits(32)), "Translate": [float(x), float(y), float(z)]}
+        if yaw:
+            a["Rotate"] = [0.0, float(yaw * math.pi / 180), 0.0]
+        actors.append(a)
     h = byml.U64(rng.getrandbits(64) | 1 << 62)
     actors.append({"Gyaml": HOST, "Hash": h, "Phive": {"Placement": {"ID": h}},
                    "SRTHash": byml.U32(rng.getrandbits(32)), "Translate": [float(hx), float(hy), float(hz)]})
@@ -131,7 +141,9 @@ def main(args):
     wb_shape, wb_actors = (None, [])
     if whitebox:
         import random
-        wb_shape, wb_actors = build_whitebox(random.Random(0x434F4E54), gallery="--gallery" in args)
+        wb_shape, wb_actors = build_whitebox(random.Random(0x434F4E54),
+                                             layout=("gallery" if "--gallery" in args else
+                                                     args[args.index("--layout") + 1] if "--layout" in args else "whitebox"))
         # host pack with the whitebox shape replacing the flagpole's
         raw = open(os.path.join(ROMFS, HOST_PACK), "rb").read(); plain = nxfmt.unzs(raw)
         members = nxfmt.sarc_files(plain)
